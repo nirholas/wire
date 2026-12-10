@@ -1,12 +1,13 @@
 # wire
 
-> Resolve a news link to the trade, fast. Races eight lanes under a latency budget and streams a progressively sharper answer.
+> News link resolver for traders: races eight lanes (tweet, your own subscription, direct fetch, reader, sibling outlets, primary filings, Wayback, archive.today) under a latency budget and streams article text, then a trading read. Telegram bot, web UI, HTTP API, CLI.
 
 wire is an open-source repository by nirholas, part of the three.ws ecosystem.
 
 ## Docs
 
 - [README](https://github.com/nirholas/wire/blob/HEAD/README.md): install, usage and reference
+- [FAQ](https://github.com/nirholas/wire/blob/HEAD/README.md#faq)
 - [The idea](https://github.com/nirholas/wire/blob/HEAD/README.md#the-idea)
 - [Install](https://github.com/nirholas/wire/blob/HEAD/README.md#install)
 - [Use it](https://github.com/nirholas/wire/blob/HEAD/README.md#use-it)

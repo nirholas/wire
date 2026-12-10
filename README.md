@@ -1,9 +1,11 @@
 # wire
 
-<!-- three.ws:badges -->
-[![GitHub stars](https://img.shields.io/github/stars/nirholas/wire?style=flat&logo=github)](https://github.com/nirholas/wire/stargazers) [![Last commit](https://img.shields.io/github/last-commit/nirholas/wire?style=flat)](https://github.com/nirholas/wire/commits) [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat)](https://github.com/nirholas/wire/pulls) [![AI agent friendly](https://img.shields.io/badge/AI%20agents-AGENTS.md%20%2B%20llms.txt-6d5dfc?style=flat)](https://github.com/nirholas/wire/blob/HEAD/AGENTS.md)
-<!-- /three.ws:badges -->
+wire is a news-link resolver for traders: it races eight lanes (the X post itself, your own subscription, a direct fetch, a reader, sibling outlets, primary filings, Wayback and archive.today) under a latency budget, shows the first readable answer in a few hundred milliseconds, and streams a sharper one, ending in a structured trading read of which assets are affected, in which direction, and whether it is priced in. It runs as a Telegram bot, a web page, an HTTP API with server-sent events, a CLI and a JavaScript library.
 
+```bash
+git clone https://github.com/nirholas/wire.git && cd wire && npm install
+npx wire https://x.com/user/status/1234567890 --no-summary   # no API key needed
+```
 
 Resolve a news link to the trade, in about a second.
 
@@ -72,7 +74,7 @@ npm install
 cp .env.example .env
 ```
 
-Node 22.5+ is required (wire uses the built-in `node:sqlite`).
+Node `^22.20.0 || >=24.5.0` is required (`engines` in `package.json`; wire uses the built-in `node:sqlite`, which needs 22.5 or newer). The package is private and is not published to npm, so run it from a clone.
 
 wire runs with **zero API keys** and will resolve and return article text. Add one LLM
 key to get the trading read. Groq is recommended because the summary is on the critical
@@ -257,9 +259,11 @@ to nothing.
 | `WIRE_LLM_BUDGET_MS` | `6000` | Whole-chain ceiling for the read |
 | `WIRE_RESOLVER_TIMEOUT_MS` | `4000` | Per-lane ceiling |
 | `WIRE_LLM_PREFER` | `speed` | `quality` puts Anthropic first instead of Groq |
-| `WIRE_COOKIE_JAR` | `./data/cookies/jar.txt` | Netscape cookie file |
+| `WIRE_COOKIE_JAR` | `cookies/jar.txt` | Netscape cookie file, resolved against `WIRE_DATA_DIR` (`data/cookies/jar.txt` by default) |
 | `WIRE_CONTACT_EMAIL` | none | Sent in the User-Agent; **the SEC blocks callers without one** |
 | `WIRE_API_TOKEN` | none | Requires a bearer token on API routes |
+| `WIRE_DATA_DIR` | `./data` | Where the sqlite cache and cookie jar live (a mounted volume in production) |
+| `WIRE_USER_AGENT` | `wire/0.1 (+repo URL; contact)` | Overrides the User-Agent sent to outlets and APIs |
 | `PORT` | `8787` | |
 
 LLM providers are tried in order and any subset can be configured: `GROQ_API_KEY`,
@@ -349,9 +353,39 @@ Google's own terms restricting them to personal, non-commercial use, and this to
 built for personal use. If you are going to run it for a group, run it for a group of
 people who are reading, not republishing.
 
-## Star History
+## FAQ
 
-[![Star History Chart](https://api.star-history.com/svg?repos=nirholas/wire&type=Date)](https://www.star-history.com/#nirholas/wire&Date)
+### How do I read a paywalled news article quickly?
+
+wire does not break the paywall. It races other routes to the same information: the X post that linked it, a direct fetch (including the JSON-LD body publishers embed for search engines), a JavaScript reader, free outlets covering the same story, the underlying primary document (8-K, SEC action, exchange notice), and existing Wayback and archive.today snapshots. With your own subscription cookies in a Netscape `cookies.txt`, it also reads the article as your signed-in browser would. Run `npx wire <url>` from a clone.
+
+### Does wire bypass paywalls?
+
+No. The README and the code contain no per-publisher cookie-wipe, user-agent-spoof or paywall-script-strip rules, and the subscription lane only sends cookies you supply, and only to the domain that issued them.
+
+### Does it need API keys?
+
+No key is needed to resolve article text. For the trading read, set at least one of `GROQ_API_KEY`, `ANTHROPIC_API_KEY`, `CEREBRAS_API_KEY`, `NVIDIA_API_KEY`, `OPENROUTER_API_KEY` or `GEMINI_API_KEY`; providers are tried in order and the chain degrades if one is rate-limited. `npm run doctor` probes each model and data source.
+
+### How fast is it?
+
+The race stops waiting after `WIRE_BUDGET_MS` (default 2500 ms) and each lane has a `WIRE_RESOLVER_TIMEOUT_MS` ceiling (default 4000 ms), but late lanes keep listening and can still improve the answer. The README table gives typical per-lane times; your numbers depend on the outlet and your network. `npm run doctor` prints your own latencies.
+
+### How do I run the Telegram bot?
+
+Create a bot with @BotFather, put the token in `.env` as `TELEGRAM_BOT_TOKEN`, set `TELEGRAM_ALLOWED_USERS` (send the bot `/whoami` for your id) and run `npm run bot`. It uses long polling, so it needs no domain or TLS. The bot is open to anyone until you set the allowlist.
+
+### Can I call it from code or over HTTP?
+
+Yes. `npm start` serves `GET /api/resolve?url=...` (JSON), `GET /api/resolve/stream?url=...` (server-sent events), `/api/recent`, `/r/<id>` permalinks and `/healthz`; set `WIRE_API_TOKEN` to require a bearer token. Inside a clone you can also `import { resolve } from 'wire'`.
+
+### Is it safe to expose, given that strangers send it URLs?
+
+Every outbound request goes through `safeFetch`, which blocks private, loopback, link-local and cloud-metadata addresses, re-validates every redirect hop, and caps time and response size. Lock the bot and the API down with `TELEGRAM_ALLOWED_USERS` and `WIRE_API_TOKEN`.
+
+### Is it financial advice?
+
+No. The read is a language-model summary of the resolved text with a mandatory counter-argument. It can be wrong or stale, and the model is told not to invent specifics, which does not guarantee it never does.
 
 <!-- three.ws:growth -->
 ## Support the project

@@ -4,44 +4,49 @@ Operating notes for AI coding agents (Claude Code, Codex, Cursor, Copilot and ot
 
 ## What this repository is
 
-Resolve a news link to the trade, fast. Races eight lanes under a latency budget and streams a progressively sharper answer.
+A news-link resolver for traders. It races eight lanes under a latency budget and streams a progressively sharper answer plus a structured trading read. See `README.md`.
 
-- Homepage: https://t.me/paywallbypassbot
+- Live bot: https://t.me/paywallbypassbot
 - Source: https://github.com/nirholas/wire
-- Primary language: JavaScript
+- Language: JavaScript (ES modules, no build step). The package is private and not on npm.
 
 ## Repository layout
 
-- `bin/`
-- `deploy/`
-- `docs/`
-- `server/`
-- `src/`
-- `telegram/`
-- `test/`
-- `web/`
-- `README.md`
-- `package.json`
-- `Dockerfile`
-
-Tests live in `test/`. Add or update a test next to the code you change.
+- `src/index.js`: orchestration (post, target, race, read, late upgrades). `src/race.js`: race engine and scoring. `src/resolvers/`: one file per lane (`tweet`, `subscription`, `direct`, `reader`, `siblings`, `primary`, `wayback`, `archive`).
+- `src/fetch.js` and `src/ssrf.js`: the single outbound door (SSRF guard, timeouts, byte caps, redirect re-validation). `src/llm.js`, `src/summarize.js`: provider chain and the trading prompt.
+- `src/cache.js` (LRU plus `node:sqlite`), `src/cookies.js`, `src/paywall.js`, `src/extract.js`, `src/rss.js`, `src/feeds.js`, `src/config.js`.
+- `server/index.js` (HTTP, SSE, static, Telegram webhook), `telegram/` (bot and message renderer), `web/` (browser client), `bin/wire.js` (CLI).
+- `test/unit.test.js`: `node --test` suite. `Dockerfile`, `fly.toml`, `deploy/wire.service`, `docs/deploy.md`: deployment.
 
 ## Setup
 
 ```bash
 npm install
+cp .env.example .env
 ```
+
+Node `^22.20.0 || >=24.5.0`. No API key is needed to run the tests.
 
 ## Commands
 
 | Task | Command |
 |---|---|
-| dev | `npm run dev` |
+| dev server | `npm run dev` |
 | start | `npm start` |
-| test | `npm test` |
+| Telegram bot | `npm run bot` |
+| CLI | `node bin/wire.js <url>` |
+| check lanes and models | `npm run doctor` |
+| tests (no network) | `npm test` |
 | build image | `docker build .` |
 
-Run the test and lint commands above before you consider a change finished. If a command fails on code you did not touch, say so in your report instead of silently skipping it.
+Run the tests before you consider a change finished. If a command fails on code you did not touch, say so in your report instead of silently skipping it.
+
+## Rules specific to this repo
+
+- Every outbound request must go through `safeFetch`. Never call `fetch` directly on a URL that came from a user.
+- Never add per-publisher paywall circumvention rules (cookie wipes, user-agent spoofing, script stripping). The subscription lane uses only cookies the user supplies.
+- Parse feeds as XML (`src/rss.js`), not HTML, and keep the regression test.
+- Never commit `.env`, `data/cookies/` or the sqlite files.
 
 ## Conventions
 

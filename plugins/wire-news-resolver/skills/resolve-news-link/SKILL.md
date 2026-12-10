@@ -10,7 +10,7 @@ improving it: `tweet`, `subscription`, `direct`, `reader`, `siblings`, `primary`
 `archive`. It reads public pages, public archives and your own subscription cookies. It has no
 paywall circumvention rules. Do not claim it bypasses access controls.
 
-The package is private and not on npm, so run it from a clone. Node 22.5 or newer is required
+The package is private and not on npm, so run it from a clone. Node 22.20+ or 24.5+ is required (the `engines` range; `node:sqlite` itself needs 22.5)
 (it uses `node:sqlite`).
 
 ## Setup

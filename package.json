@@ -3,7 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Resolve a news link to the trade, fast. Races free resolvers under a latency budget and streams a progressively sharper answer.",
+  "description": "News link resolver for traders: races eight lanes (tweet, your own subscription, direct fetch, reader, sibling outlets, primary filings, Wayback, archive.today) under a latency budget and streams article text, then a trading read. Telegram bot, web UI, HTTP API, CLI.",
+  "keywords": ["news", "trading", "telegram-bot", "llm", "paywall", "sec-edgar", "server-sent-events", "web-archive"],
   "engines": {
     "node": "^22.20.0 || >=24.5.0"
   },
