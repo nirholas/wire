@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Resolve a news link to the trade, fast. Races free resolvers under a latency budget and streams a progressively sharper answer.",
   "engines": {
-    "node": ">=22.5.0"
+    "node": "^22.20.0 || >=24.5.0"
   },
   "bin": {
     "wire": "./bin/wire.js"
