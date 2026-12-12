@@ -1,6 +1,6 @@
 # wire runs as one container: web UI, HTTP API, and the Telegram bot in a single
 # process. Node 22.5+ is required for the built-in node:sqlite module.
-FROM node:22-slim
+FROM node:26-slim
 
 # Non-root by default. The image writes only to the data volume.
 ENV NODE_ENV=production \
